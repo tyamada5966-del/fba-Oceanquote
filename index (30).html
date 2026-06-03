@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FBA直送 船便DDP 簡易見積りツール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a2342;--navy-2:#123060;--ink:#0b1726;--slate:#5a6b82;--line:#dfe5ee;
+    --paper:#f4f6fb;--card:#ffffff;--accent:#1466b8;--accent-dark:#0d4d8f;--accent-soft:#e4effb;
+    --sea:#1d7fc4;--sea-soft:#e7f3fb;--ok:#1c7d54;--req:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(1200px 500px at 85% -10%, rgba(29,111,165,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(20,102,184,.06), transparent 55%),var(--paper);
+    background-attachment:fixed;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"DM Mono",ui-monospace,monospace;font-feature-settings:"tnum"}
+  .wrap{max-width:940px;margin:0 auto;padding:26px 18px 64px}
+  header.hd{display:flex;align-items:center;gap:16px;padding:22px 26px;border-radius:18px;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;position:relative;overflow:hidden;
+    box-shadow:0 18px 40px -22px rgba(10,35,66,.7)}
+  header.hd::after{content:"";position:absolute;inset:0;opacity:.16;
+    background-image:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 38px);mask:linear-gradient(90deg,transparent,#000 70%)}
+  .mark{width:48px;height:48px;flex:none;position:relative;z-index:1}
+  .mark svg{width:48px;height:48px}
+  .hd-txt{position:relative;z-index:1}
+  .hd-txt h1{font-size:21px;font-weight:900;letter-spacing:.03em}
+  .hd-txt p{font-size:12px;opacity:.78;letter-spacing:.05em;margin-top:2px}
+  .hd-badge{margin-left:auto;position:relative;z-index:1;text-align:right;font-size:11px;opacity:.82;letter-spacing:.06em}
+  .lead{margin:20px 4px 16px;color:var(--slate);font-size:13.5px}
+  .lead b{color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px -30px rgba(10,35,66,.5);overflow:hidden}
+  .card + .card{margin-top:20px}
+  .card-h{padding:15px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#fbfcff,#f6f8fd)}
+  .card-h .no{font-family:"DM Mono",monospace;font-size:12px;color:#fff;background:var(--navy);width:22px;height:22px;border-radius:6px;display:grid;place-items:center;flex:none}
+  .card-h h2{font-size:15px;font-weight:700;letter-spacing:.02em}
+  .card-b{padding:20px 22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  .grid.three{grid-template-columns:1fr 1fr 1fr}
+  .grid + .grid{margin-top:15px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  label{font-size:12.5px;font-weight:700;color:var(--navy);letter-spacing:.02em}
+  .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+  .badge.req{background:#fcebec;color:var(--req);border:1px solid #f0c4c6}
+  .badge.opt{background:#eef1f6;color:#7c8aa0;border:1px solid #e1e6ee}
+  label .hint{font-weight:400;font-size:11px;color:var(--slate);margin-left:4px}
+  select,input{font-family:inherit;font-size:14.5px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;width:100%;transition:.15s}
+  input.mono{font-family:"DM Mono",monospace}
+  select:focus,input:focus{outline:none;border-color:var(--sea);box-shadow:0 0 0 3px var(--sea-soft)}
+  .field.r select,.field.r input{border-color:#a9c4e6;background:#fbfdff}
+  .dims{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center}
+  .dim-x{color:var(--slate);font-weight:700}
+  .legend{display:flex;gap:14px;margin-top:14px;font-size:11.5px;color:var(--slate);flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .legend i.r{background:#fcebec;border:1px solid #f0c4c6}.legend i.o{background:#eef1f6;border:1px solid #e1e6ee}
+  .wmbox{margin-top:15px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--sea-soft);border:1px solid #cfe5f2;border-radius:12px;padding:13px 16px}
+  .wmbox .lab{font-size:11.5px;font-weight:700;color:var(--sea);letter-spacing:.03em}
+  .wmbox .val{font-size:20px;font-weight:500;color:var(--navy)}
+  .wmbox .val span{font-size:12px;color:var(--slate)}
+  .wmbox .formula{font-size:11px;color:var(--slate);margin-left:auto;text-align:right;max-width:50%}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{flex:1;padding:10px;border:0;background:transparent;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--slate);transition:.15s}
+  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .seg button small{display:block;font-weight:400;font-size:10px;opacity:.82;margin-top:1px}
+  .vseg{display:flex;gap:0;border:1.5px solid var(--navy);border-radius:13px;overflow:hidden;background:#fff;margin:0 4px 18px;box-shadow:0 10px 26px -20px rgba(10,35,66,.6)}
+  .vseg button{flex:1;padding:14px 10px;border:0;background:transparent;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:900;color:var(--slate);letter-spacing:.03em;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .vseg button small{font-weight:400;font-size:10.5px;opacity:.8}
+  .vseg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .vseg button:not([aria-pressed="true"]):hover{background:var(--sea-soft);color:var(--navy)}
+  .seg button:not([aria-pressed="true"]):hover{background:var(--sea-soft);color:var(--navy)}
+  details.opt-sec{margin-top:20px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fcfdff}
+  details.opt-sec summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--navy)}
+  details.opt-sec summary::-webkit-details-marker{display:none}
+  details.opt-sec summary .chev{margin-left:auto;color:var(--sea);transition:.2s;font-size:13px}
+  details.opt-sec[open] summary .chev{transform:rotate(180deg)}
+  details.opt-sec summary .ob{font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 8px;border-radius:6px;background:#eef1f6;color:#7c8aa0;border:1px solid #e1e6ee}
+  details.opt-sec .inner{padding:0 18px 18px}
+  .adv{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+  .adv summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--slate);list-style:none}
+  .adv summary::-webkit-details-marker{display:none}
+  .adv summary::before{content:"＋ ";color:var(--sea)}
+  .adv[open] summary::before{content:"− "}
+  .go{margin-top:22px;width:100%;border:0;cursor:pointer;font-family:inherit;padding:16px;border-radius:13px;font-size:16px;font-weight:900;letter-spacing:.1em;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent-dark));box-shadow:0 14px 28px -14px rgba(20,102,184,.7);transition:.18s}
+  .go:hover{transform:translateY(-1px)}
+  #result{margin-top:22px;display:none}
+  #result.show{display:block;animation:rise .4s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .route{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:15px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fbfcff,#f6f8fd)}
+  .route .leg{font-weight:700;color:var(--navy);font-size:14.5px}.route .arrow{color:var(--sea)}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark)}
+  .route .qty{margin-left:auto;font-size:12px;color:var(--slate)}
+  table.lines{width:100%;border-collapse:collapse}
+  table.lines td{padding:9px 22px;font-size:13px;border-bottom:1px solid #eef1f6}
+  table.lines td.amt{text-align:right;font-family:"DM Mono",monospace;font-size:13.5px;white-space:nowrap}
+  table.lines td .sub{display:block;font-size:10.5px;color:var(--slate);font-family:"Zen Kaku Gothic New",sans-serif}
+  tr.grp td{background:#f3f6fb;font-weight:700;font-size:11px;letter-spacing:.06em;color:var(--sea);text-transform:uppercase;padding:8px 22px}
+  tr.sub-t td{font-weight:700;color:var(--navy);border-bottom:1px solid var(--line)}
+  tr.total td{background:var(--navy);color:#fff;font-weight:900;font-size:15px;border:0;padding:14px 22px}
+  tr.total td.amt{font-family:"DM Mono",monospace;font-size:20px}
+  tr.perunit td{background:var(--accent-soft);color:var(--accent-dark);font-weight:700;border:0;padding:12px 22px}
+  tr.perunit td.amt{font-family:"DM Mono",monospace}
+  .note-blk{padding:15px 22px;border-top:1px solid var(--line);font-size:11.5px;color:var(--slate);line-height:1.6;background:#fafcff}
+  .note-blk b{color:var(--navy)}
+  .gl .gl-intro{font-size:12.5px;color:var(--slate);margin-bottom:6px;line-height:1.55}
+  .gl .gl-intro b{color:var(--navy)}
+  .gl h4{font-size:12.5px;color:#fff;background:var(--sea);display:inline-block;padding:3px 11px;border-radius:7px;margin:18px 0 8px;letter-spacing:.04em}
+  .gl dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;align-items:baseline}
+  .gl dt{font-size:12.5px;font-weight:700;color:var(--navy);white-space:nowrap}
+  .gl dd{font-size:12.5px;color:var(--slate);line-height:1.55}
+  .gl dd b{color:var(--ink)}
+  @media (max-width:680px){.gl dl{grid-template-columns:1fr;gap:2px 0}.gl dt{margin-top:8px}}
+  .notes{margin-top:20px;font-size:12px;color:var(--slate)}  .notes h3{font-size:13px;color:var(--navy);font-weight:700;margin-bottom:8px}
+  .notes ul{list-style:none}.notes li{padding-left:15px;position:relative;margin:5px 0;line-height:1.5}
+  .notes li::before{content:"※";position:absolute;left:0;color:var(--sea)}
+  .foot{margin-top:26px;text-align:center;font-size:11px;color:#9aa6b8}
+  .err{color:var(--req);font-size:12.5px;margin-top:8px;font-weight:700;display:none}
+  @media (max-width:680px){.grid,.grid.three{grid-template-columns:1fr}.hd-badge{display:none}table.lines td{padding:9px 14px}.card-b{padding:18px 16px}.wmbox .formula{max-width:100%;text-align:left;margin:6px 0 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <div class="mark"><svg viewBox="0 0 100 100" fill="none">
+      <rect x="12" y="12" width="76" height="76" rx="12" fill="#0e2d57" stroke="#fff" stroke-width="2.5" opacity=".5"/>
+      <rect x="47" y="24" width="3.5" height="22" rx="1.5" fill="#fff"/>
+      <rect x="55" y="34" width="8" height="14" rx="1.5" fill="#7fc4ef"/>
+      <rect x="33" y="40" width="24" height="11" rx="2" fill="#fff"/>
+      <rect x="37" y="43.5" width="4" height="4" rx="1" fill="#0e2d57"/><rect x="44" y="43.5" width="4" height="4" rx="1" fill="#0e2d57"/><rect x="51" y="43.5" width="4" height="4" rx="1" fill="#0e2d57"/>
+      <path d="M22 51 H70 L62 65 H30 Z" fill="#fff"/>
+      <path d="M20 72 q5 -5 10 0 t10 0 t10 0 t10 0 t10 0" stroke="#7fc4ef" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M22 80 q5 -5 10 0 t10 0 t10 0 t10 0" stroke="#7fc4ef" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+    </svg></div>
+    <div class="hd-txt">
+      <h1>FBA直送 船便DDP 簡易見積り</h1>
+      <p>OCEAN LCL ・ DDP ・ JAPAN → U.S. AMAZON FBA</p>
+    </div>
+    <div class="hd-badge">船積み〜FBA倉庫<br>DDP / 暫定概算</div>
+  </header>
+
+  <p class="lead">
+    LCL（混載・パレット）を <b>日本での船積み〜米国FBA倉庫まで（DDP）</b> の概算です。貨物は <b>1箱の縦×横×高さ(cm)・重量(kg)・箱数</b> で入力。
+    適用重量 <b>WM</b>（容積t と 重量t の大きい方／最低1WM）で多くの費目を算出します。米国グランド配送は地域・形態からの<b>暫定概算</b>です。
+  </p>
+
+  <div class="vseg" id="vmode">
+    <button data-v="simple" aria-pressed="true">簡易概算運賃見積り<small>合計と費目グループの要約</small></button>
+    <button data-v="detail" aria-pressed="false">詳細概算見積り<small>費目内訳＋関税(実費)参考</small></button>
+  </div>
+
+  <!-- 1. 商品・区間 -->
+  <div class="card">
+    <div class="card-h"><span class="no">1</span><h2>商品・区間</h2></div>
+    <div class="card-b">
+      <div class="grid three">
+        <div class="field r">
+          <label>商品カテゴリ<span class="badge req">必須</span></label>
+          <select id="cat"></select>
+        </div>
+        <div class="field r">
+          <label>仕向地域（米国）<span class="badge req">必須</span></label>
+          <select id="region"></select>
+        </div>
+        <div class="field r">
+          <label>米国配送形態<span class="badge req">必須</span></label>
+          <div class="seg" id="dmode">
+            <button data-d="ltl" aria-pressed="true">LTL/パレット</button>
+            <button data-d="container" aria-pressed="false">コンテナ<small>海上費用のみ</small></button>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="r"></i>必須：入力が必要</span>
+        <span><i class="o"></i>任意：分かる場合のみ／空欄なら計算に含めません</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 貨物 -->
+  <div class="card">
+    <div class="card-h"><span class="no">2</span><h2>貨物情報</h2></div>
+    <div class="card-b">
+      <!-- LCL/パレット用 貨物入力 -->
+      <div id="lclInputs">
+        <div class="grid">
+          <div class="field full r">
+            <label>1箱の寸法 (cm)<span class="badge req">必須</span></label>
+            <div class="dims">
+              <input id="L" class="mono" type="number" min="0" step="0.1" placeholder="縦">
+              <span class="dim-x">×</span>
+              <input id="W" class="mono" type="number" min="0" step="0.1" placeholder="横">
+              <span class="dim-x">×</span>
+              <input id="H" class="mono" type="number" min="0" step="0.1" placeholder="高さ">
+            </div>
+          </div>
+          <div class="field r">
+            <label>1箱の重量 (kg)<span class="badge req">必須</span></label>
+            <input id="wt" class="mono" type="number" min="0" step="0.1" placeholder="kg">
+          </div>
+          <div class="field r">
+            <label>箱数 (CTN)<span class="badge req">必須</span></label>
+            <input id="boxes" class="mono" type="number" min="1" step="1" value="1">
+          </div>
+          <div class="field full">
+            <label>商品の総個数<span class="badge opt">任意</span><span class="hint">1個あたり単価を出す用（例：1箱24個×箱数）</span></label>
+            <input id="units" class="mono" type="number" min="0" step="1" placeholder="例：2400">
+          </div>
+        </div>
+        <div class="wmbox">
+          <div><div class="lab">合計 CBM</div><div class="val mono" id="cbmV">0.000 <span>m³</span></div></div>
+          <div><div class="lab">適用重量 WM</div><div class="val mono" id="wmV">1.000 <span>WM</span></div></div>
+          <div class="formula" id="wmF">縦×横×高さ÷1,000,000×箱数 と 重量t の大きい方（最低1）</div>
+        </div>
+      </div>
+
+      <!-- コンテナ用 貨物入力 -->
+      <div id="containerInputs" style="display:none">
+        <div class="grid three">
+          <div class="field r">
+            <label>コンテナタイプ<span class="badge req">必須</span></label>
+            <select id="ctype">
+              <option value="20">20' DRY</option>
+              <option value="40" selected>40' DRY</option>
+              <option value="hq">40' HQ（ハイキューブ）</option>
+            </select>
+          </div>
+          <div class="field r">
+            <label>本数<span class="badge req">必須</span></label>
+            <input id="cqty" class="mono" type="number" min="1" step="1" value="1">
+          </div>
+          <div class="field">
+            <label>1コンテナに入る貨物数<span class="badge opt">任意</span><span class="hint">1個あたり単価用</span></label>
+            <input id="cunits" class="mono" type="number" min="0" step="1" placeholder="例：460">
+          </div>
+        </div>
+        <div class="wmbox">
+          <div><div class="lab">コンテナ</div><div class="val mono" id="cInfo">40' DRY × 1本</div></div>
+          <div class="formula">海上費用のみ（FCL）：O/F＋BAF＋AMS＋THC＋SEAL＋DOC。総貨物数＝本数×1本あたり貨物数で1個単価を算出。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 金額前提 -->
+  <div class="card">
+    <div class="card-h"><span class="no">3</span><h2>金額の前提</h2></div>
+    <div class="card-b">
+      <div class="grid three">
+        <div class="field r">
+          <label>為替 (USD→JPY)<span class="badge req">必須</span></label>
+          <input id="fx" class="mono" type="number" min="1" step="0.1" value="155">
+        </div>
+        <div class="field">
+          <label>商品価値（課税価格）<span class="badge opt">任意</span><span class="hint">円・関税/MPF/立替用</span></label>
+          <input id="goods" class="mono" type="number" min="0" step="10000" placeholder="例：3000000">
+        </div>
+        <div class="field">
+          <label>関税率 %<span class="badge opt">任意</span><span class="hint">カテゴリ初期値・要HTS確認</span></label>
+          <input id="duty" class="mono" type="number" min="0" step="0.1">
+        </div>
+      </div>
+
+      <details class="adv"><summary>詳細設定（単価・燃油・米国取扱費・通関欄数など）</summary>
+        <div class="grid three" style="margin-top:14px">
+          <div class="field"><label>O/F 単価 $/WM</label><input id="of" class="mono" type="number" step="1" value="55"></div>
+          <div class="field"><label>EPS 単価 $/WM</label><input id="eps" class="mono" type="number" step="1" value="65"></div>
+          <div class="field"><label>燃油 % <span class="hint">配送費に対して</span></label><input id="fuel" class="mono" type="number" step="0.1" value="26.5"></div>
+          <div class="field"><label>米国配送 $/WM <span class="hint">地域/形態で自動・上書可</span></label><input id="deliv" class="mono" type="number" step="1"></div>
+          <div class="field"><label>Transfering Fee $</label><input id="transfer" class="mono" type="number" step="1" value="250"></div>
+          <div class="field"><label>Warehouse Charge $</label><input id="warehouse" class="mono" type="number" step="1" value="350"></div>
+          <div class="field"><label>HSコード数</label><input id="hs" class="mono" type="number" min="1" step="1" value="1"></div>
+          <div class="field"><label>FDAライン数 <span class="hint">食品等のみ</span></label><input id="fdaln" class="mono" type="number" min="1" step="1" value="1"></div>
+          <div class="field"><label>パレット枚数 <span class="hint">LTL時の交換用</span></label><input id="pallets" class="mono" type="number" min="0" step="1" value="0"></div>
+        </div>
+        <div style="font-size:11px;color:var(--slate);margin-top:10px;line-height:1.5">
+          利益：O/F単価に10%上乗せ（÷0.9）。EPS・実費系は原価のまま。Transfering/Warehouse/配送$は案件で大きく変動するため初期値はあくまで目安です。
+        </div>
+      </details>
+
+      <!-- 任意：Amazon FBA 販売費用 -->
+      <details class="opt-sec">
+        <summary>Amazon FBA 販売関連費用を加える<span class="ob">任意</span><span class="chev">▼</span></summary>
+        <div class="inner">
+          <div style="font-size:11.5px;color:var(--slate);margin:2px 0 12px;line-height:1.5">
+            Amazonで販売する際の費用（1個あたり）。販売手数料・配送代行手数料・月額保管料はセラーセントラルの料金診断ツールの値を入力してください。<b>船便見積とは別カード</b>で表示します（USD入力）。
+          </div>
+          <div class="grid three">
+            <div class="field"><label>想定販売価格 $/個</label><input id="fba_price" class="mono" type="number" step="0.1" placeholder="例：29.99"></div>
+            <div class="field"><label>販売手数料率 %</label><input id="fba_ref" class="mono" type="number" step="0.1" value="15"></div>
+            <div class="field"><label>FBA配送代行手数料 $/個</label><input id="fba_fulfil" class="mono" type="number" step="0.01" placeholder="例：5.50"></div>
+            <div class="field"><label>月額保管料 $/個</label><input id="fba_store" class="mono" type="number" step="0.01" placeholder="例：0.20"></div>
+            <div class="field"><label>保管月数</label><input id="fba_months" class="mono" type="number" step="1" value="1"></div>
+            <div class="field"><label>その他費用 $/個 <span class="hint">返品処理等</span></label><input id="fba_other" class="mono" type="number" step="0.01" placeholder="0"></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 任意：AWD -->
+      <details class="opt-sec">
+        <summary>AWD（Amazon Warehousing & Distribution）保管・FBA出荷を加える<span class="ob">任意</span><span class="chev">▼</span></summary>
+        <div class="inner">
+          <div style="font-size:11.5px;color:var(--slate);margin:2px 0 12px;line-height:1.5">
+            AWD（旧AWS）に一旦保管し、FBAへ補充する場合の費用。AWDの保管料・処理料・輸送料はAWDの料金表/見積の値を入力してください（USD入力・<b>別カード表示</b>）。
+          </div>
+          <div class="grid three">
+            <div class="field"><label>AWD保管料 $/個・月</label><input id="awd_store" class="mono" type="number" step="0.001" placeholder="例：0.05"></div>
+            <div class="field"><label>保管月数</label><input id="awd_months" class="mono" type="number" step="1" value="1"></div>
+            <div class="field"><label>AWD処理料 $/個 <span class="hint">入庫処理</span></label><input id="awd_proc" class="mono" type="number" step="0.01" placeholder="例：0.30"></div>
+            <div class="field"><label>AWD→FBA 輸送料 $/個</label><input id="awd_ship" class="mono" type="number" step="0.01" placeholder="例：0.45"></div>
+            <div class="field"><label>その他 $/個</label><input id="awd_other" class="mono" type="number" step="0.01" placeholder="0"></div>
+          </div>
+        </div>
+      </details>
+
+      <button class="go" id="calc">見積りを計算</button>
+      <div class="err" id="err"></div>
+    </div>
+  </div>
+
+  <!-- RESULT: DDP -->
+  <div class="card" id="result">
+    <div class="route" id="route"></div>
+    <table class="lines"><tbody id="lines"></tbody></table>
+    <div class="note-blk">
+      <b>DDP概算合計</b>は、日本での船積み〜米国FBA倉庫までの売価ベースの概算です。日本国内の集荷・国内運賃は含みません（別途）。
+      <div id="dutyRef"></div>
+    </div>
+  </div>
+
+  <!-- RESULT: FBA -->
+  <div class="card" id="fbaResult" style="display:none">
+    <div class="card-h"><span class="no" style="background:#ff9900;color:#000">a</span><h2>参考：Amazon FBA 販売関連費用（任意）</h2></div>
+    <table class="lines"><tbody id="fbaLines"></tbody></table>
+    <div class="note-blk">Amazonの販売手数料・FBA手数料・保管料は商品サイズ区分・期間で変動します。最新値はセラーセントラルでご確認ください。<b>これは販売側のコストで、上のDDP輸送費とは別物</b>です。</div>
+  </div>
+
+  <!-- RESULT: AWD -->
+  <div class="card" id="awdResult" style="display:none">
+    <div class="card-h"><span class="no" style="background:var(--sea)">w</span><h2>参考：AWD 保管・FBA出荷費用（任意）</h2></div>
+    <table class="lines"><tbody id="awdLines"></tbody></table>
+    <div class="note-blk">AWDの保管・処理・補充輸送費は数量/期間/プランで変動します。AWDの見積値を入力した参考概算です。</div>
+  </div>
+
+  <div class="card" id="glossary">
+    <div class="card-h"><span class="no">?</span><h2>見積項目の説明</h2></div>
+    <div class="card-b gl">
+      <p class="gl-intro">各費目の内容です。<b>WM（適用重量）</b>＝容積(m³)と重量(t)の大きい方・最低1WMで、多くの費目がこのWMに比例します。</p>
+
+      <h4>日本輸出費用</h4>
+      <dl>
+        <dt>輸出通関料</dt><dd>日本の税関への輸出申告手数料。HSコード3つまで¥7,500、超過分は追加。</dd>
+        <dt>DDP出荷取扱い料</dt><dd>DDP（関税元払い）出荷の手配・書類・進行管理の手数料。基本¥20,000＋¥500×箱数。</dd>
+        <dt>B/L発行料</dt><dd>船荷証券（Bill of Lading＝貨物の受取証兼権利書）の発行料。</dd>
+      </dl>
+
+      <h4>海上費用</h4>
+      <dl>
+        <dt>海上運賃（O/F）</dt><dd>日本〜米国港までの船賃。Ocean Freightの略。WM単価×WM（本ツールは利益10%込み）。</dd>
+        <dt>緊急ピークシーズン料（EPS）</dt><dd>繁忙期等に船社が課す追加運賃。Emergency Peak Surchargeの略。月により変動。</dd>
+        <dt>AMS（米国向け事前送信料）</dt><dd>米国税関へ積荷情報を出港前に電子送信する義務制度の手数料。</dd>
+        <dt>CFS（混載倉庫作業料）</dt><dd>Container Freight Station。LCL貨物をコンテナへ混載/取出しする倉庫作業料。</dd>
+        <dt>ドレージ（港湾横持ち）</dt><dd>港〜CFS倉庫などコンテナを短距離輸送する陸送料。</dd>
+        <dt>ターミナル取扱料（THC）</dt><dd>港のコンテナターミナルでの荷役費用。Terminal Handling Charge。</dd>
+      </dl>
+
+      <h4>米国輸入手続</h4>
+      <dl>
+        <dt>米国通関料（エントリー）</dt><dd>米国税関への輸入申告（エントリー）手数料。HS3つまで基本料、超過は加算。</dd>
+        <dt>FDA申告料</dt><dd>食品・化粧品・食品接触品などFDA規制品の事前申告（Prior Notice等）手数料。対象カテゴリのみ。</dd>
+        <dt>ISF（10+2 事前申告料）</dt><dd>Importer Security Filing。海上輸入で出港前に貨物情報を米税関へ申告する義務。未申告はペナルティ。</dd>
+        <dt>米国側ハンドリング料</dt><dd>米国到着後の通関・搬出手配など現地代理店の取扱手数料。</dd>
+        <dt>港湾セキュリティ料</dt><dd>米国港湾のセキュリティ関連費用。</dd>
+      </dl>
+
+      <h4>米国ドレー・配送</h4>
+      <dl>
+        <dt>シャーシ・環境付帯料 一式</dt><dd>コンテナ運搬台車（シャーシ）使用料や環境関連の港湾付帯料（Chassis/Clean Truck/Pier Pass等）の合計。</dd>
+        <dt>転送料（コンテナ→倉庫）</dt><dd>コンテナから貨物を取り出し、配送用倉庫へ移す作業・輸送料。Transfering Fee。</dd>
+        <dt>米国倉庫作業料</dt><dd>米国倉庫での荷捌き・仕分け・出荷準備の費用。Warehouse Charge。</dd>
+        <dt>米国内配送料（グランド）</dt><dd>米国内をトラックでFBA倉庫まで運ぶ陸送費。宅配（小口）かLTL/パレットかで料金が変わり、ZIP・重量で大きく変動するため<b>暫定概算</b>です。</dd>
+        <dt>燃油サーチャージ</dt><dd>米国内配送に対する燃料割増（配送料×燃油%）。毎月変動。</dd>
+      </dl>
+
+      <h4>関税・税（DDP・実費）</h4>
+      <dl>
+        <dt>関税（Duty）</dt><dd>米国輸入時にかかる税。課税価格×関税率。DDPのため売主（御社）が立替・負担。</dd>
+        <dt>関税立替手数料</dt><dd>関税を立て替える手数料。立替関税額の2%。</dd>
+        <dt>輸入処理手数料（MPF）</dt><dd>Merchandise Processing Fee。課税価格×0.3464%（1件$33.58〜$651.50）。</dd>
+        <dt>港湾維持費（HMF）</dt><dd>Harbor Maintenance Fee。海上輸入にかかる港湾維持費で課税価格×0.125%。</dd>
+      </dl>
+
+      <h4>任意の販売側費用</h4>
+      <dl>
+        <dt>Amazon FBA 販売関連費用</dt><dd>Amazonで売る際の費用。販売手数料（売価×カテゴリ率）、FBA配送代行手数料（サイズ/重量で決定）、月額保管料など。輸送費とは別物。</dd>
+        <dt>AWD 保管・FBA出荷</dt><dd>AWD（Amazon Warehousing & Distribution）に一旦保管し、FBAへ自動補充する場合の保管料・処理料・補充輸送料。</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>注意事項</h3>
+    <ul>
+      <li>本ツールは <b>概算（概算の概算）</b> であり正式な見積りではありません。為替・燃油・船社・実費は変動します。</li>
+      <li>Ocean Freight・EPS は月次変動。米国 <b>グランド配送費は仕向ZIP・実重量・形態で大きく変動</b> するため、地域/形態からの暫定概算です（詳細設定で$/WMを上書き可）。</li>
+      <li>関税は HTS コード・原産地で変動。現状の日本産品は概ね MFN＋Section122の10%上乗せ（多くは10%前後／衣類・ガラス等は高め）。Section122は2026年7月下旬頃に期限見込み。</li>
+      <li>Duty/MPF/HMF/Bond は実費（at cost）。MPF=申告価格×0.3464%（$33.58〜$651.50）、HMF=0.125%。立替手数料は立替関税額の2%。</li>
+      <li>Amazonは <b>輸入者(IOR)になりません</b>。米国側の輸入者登録・通関手配が必要です。米国海上輸送は <b>ISF(10+2)</b> 事前申告が必須。</li>
+      <li>食品・化粧品・食品接触品は <b>FDA申告</b>（要Prior Notice等）。危険品・リチウム電池内蔵・スプレー等は対象外（別料金・別申告）。</li>
+      <li>税関検査・FDA検査が発生した場合は別途実費。Invoice/Packing List作成・Shipping Mark貼付は荷主様手配前提。</li>
+    </ul>
+  </div>
+  <div class="foot">FBA DIRECT ・ OCEAN DDP QUOTE TOOL ・ 暫定概算</div>
+</div>
+
+<script>
+/* ===== カテゴリ（FDA要否・関税率初期値の目安。要HTS確認） ===== */
+const CAT = {
+  general:  {label:"一般品（非FDA）",        fda:false, duty:10},
+  food:     {label:"食品・飲料",              fda:true,  duty:10},
+  cosmetic: {label:"化粧品",                  fda:true,  duty:10},
+  contact:  {label:"食器・食品接触品",        fda:true,  duty:15},
+  apparel:  {label:"衣類・繊維",              fda:false, duty:25},
+  glass:    {label:"ガラス・陶磁器",          fda:false, duty:15},
+  book:     {label:"書籍・印刷物",            fda:false, duty:10},
+  tool:     {label:"工具・刃物・金属雑貨",    fda:false, duty:13},
+  otherfda: {label:"その他FDA対象",          fda:true,  duty:10},
+};
+/* ===== 仕向地域 → 米国配送 初期 $/WM（宅配baseline／LTLは×1.4＋appointment） ===== */
+const REGION = {
+  west: {label:"米西海岸（CA/AZ/NV/WA）", pcl:170},
+  south:{label:"テキサス・南部（TX/南部）", pcl:210},
+  mid:  {label:"中西部（IL/OH/MI等）",     pcl:260},
+  east: {label:"東海岸（NY/NJ/東部）",     pcl:300},
+};
+/* ===== 固定レート ===== */
+const R = {
+  AMS:30, BL:2000, CFS:5000, DRAY:800, THC:1500,
+  EXPCUST:7500, EXPCUST_ADD:7500,           // 通関料（3HSまで／5HS毎+）
+  DDP_BASE:20000, DDP_BOX:500,              // DDP出荷取扱い料
+  ADV:0.02,                                 // 立替手数料 2%
+  CUSTOMS:75, CUSTOMS_HS:15,                // Entry +$15/HS(>3)
+  FDA:30, FDA_LINE:6, USHANDLE:70, ISF:30, PORTSEC:25,
+  CSPLIT:6, CTRUCK:3, CHASSIS:2, PIER:4,    // /WM
+  APPT:180, PALLET:50,                      // LTL appointment / pallet exchange
+  MPF:0.003464, MPF_MIN:33.58, MPF_MAX:651.50, HMF:0.00125,
+};
+let dmode = "ltl";
+let vmode = "simple";
+
+/* ===== FCL（コンテナ）レート：JAPAN TRUST 北米表より。地域×タイプ ===== */
+const FCL = {
+  west: {of:{20:2950,40:3200,hq:3200}, baf:{20:298,40:403,hq:424}},   // LA/Oakland/Tacoma
+  south:{of:{20:4000,40:4350,hq:4350}, baf:{20:542,40:731,hq:771}},   // TX：表に無いため東岸(T/S)を仮置き
+  mid:  {of:{20:5700,40:6300,hq:6300}, baf:{20:377,40:516,hq:545}},   // Chicago
+  east: {of:{20:4000,40:4350,hq:4350}, baf:{20:542,40:731,hq:771}},   // NY/Savannah/Charleston/Norfolk
+};
+const FCL_FIX = { ams:35, seal:1500, doc:9350, thc:{20:37000,40:55500,hq:55500} };
+const CT_LABEL = {20:"20' DRY",40:"40' DRY",hq:"40' HQ"};
+
+const $=id=>document.getElementById(id);
+const yen=n=>"¥"+Math.round(n).toLocaleString("ja-JP");
+const usd=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>parseFloat($(id).value)||0;
+
+/* init selects */
+(function(){
+  let c=""; for(const k in CAT) c+=`<option value="${k}">${CAT[k].label}</option>`; $("cat").innerHTML=c;
+  let r=""; for(const k in REGION) r+=`<option value="${k}">${REGION[k].label}</option>`; $("region").innerHTML=r;
+  syncDefaults();
+})();
+function syncDefaults(){
+  $("duty").value = CAT[$("cat").value].duty;
+  const base = REGION[$("region").value].pcl;
+  $("deliv").value = dmode==="ltl" ? Math.round(base*1.4) : base;
+}
+$("cat").addEventListener("change",()=>{ $("duty").value=CAT[$("cat").value].duty; });
+$("region").addEventListener("change",syncDefaults);
+$("dmode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  dmode=b.dataset.d;[...$("dmode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("lclInputs").style.display = dmode==="container" ? "none" : "";
+  $("containerInputs").style.display = dmode==="container" ? "" : "none";
+  syncDefaults();});
+
+function cInfo(){
+  const cn=Math.max(1,Math.round(num("cqty"))||1);
+  $("cInfo").textContent=`${CT_LABEL[$("ctype").value]} × ${cn}本`;
+}
+["ctype","cqty"].forEach(id=>$(id).addEventListener("input",cInfo));
+$("ctype").addEventListener("change",cInfo);
+
+$("vmode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  vmode=b.dataset.v;[...$("vmode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));
+  if($("result").classList.contains("show")) $("calc").click();});
+
+function calcWM(){
+  const L=num("L"),W=num("W"),H=num("H"),b=Math.max(1,Math.round(num("boxes"))||1),wt=num("wt");
+  const cbm=(L*W*H/1e6)*b, t=wt*b/1000, wm=Math.max(1,cbm,t);
+  $("cbmV").innerHTML=cbm.toFixed(3)+' <span>m³</span>';
+  $("wmV").innerHTML=wm.toFixed(3)+' <span>WM</span>';
+  $("wmF").textContent=(L&&W&&H)?`容積 ${cbm.toFixed(3)}m³ / 重量 ${t.toFixed(3)}t の大きい方（最低1）`:"縦×横×高さ÷1,000,000×箱数 と 重量t の大きい方（最低1）";
+  return {wm,cbm,boxes:b};
+}
+["L","W","H","wt","boxes"].forEach(id=>$(id).addEventListener("input",calcWM));
+
+$("calc").addEventListener("click",()=>{
+  const err=$("err");err.style.display="none";
+  const fx=num("fx")||155, cat=CAT[$("cat").value], region=$("region").value;
+  const $u=v=>v*fx;
+  const hs=Math.max(1,Math.round(num("hs"))||1);
+  const goods=num("goods"), dutyRate=num("duty")/100;
+  const duty=goods*dutyRate, valUSD=goods/fx;
+  const mpf=goods>0?Math.min(R.MPF_MAX,Math.max(R.MPF_MIN,valUSD*R.MPF))*fx:0;
+  const hmf=goods*R.HMF, adv=duty*R.ADV;
+
+  let groups, units=0, totalLabel, perLabel, routeRight, routeTag, qtyText;
+
+  if(dmode==="container"){
+    /* ===== コンテナ（FCL・海上費用のみ） ===== */
+    const ct=$("ctype").value, cn=Math.max(1,Math.round(num("cqty"))||1), fr=FCL[region];
+    const ofc=(fr.of[ct]/0.9)*fx*cn, baf=fr.baf[ct]*fx*cn, amsc=$u(FCL_FIX.ams);
+    const thcc=FCL_FIX.thc[ct]*cn, sealc=FCL_FIX.seal*cn, docc=FCL_FIX.doc;
+    groups=[["海上費用（FCL・コンテナ）",[
+      ["海上運賃（O/F）", ofc, `${CT_LABEL[ct]}×${cn}本（利益10%込）`],
+      ["BAF（燃油関連）", baf, `$${fr.baf[ct]}×${cn}本`],
+      ["AMS（米国向け事前送信料）", amsc, "1 B/L"],
+      ["THC（ターミナル取扱料）", thcc, `¥${FCL_FIX.thc[ct].toLocaleString()}×${cn}本`],
+      ["SEAL（コンテナシール）", sealc, `¥1,500×${cn}本`],
+      ["DOC（書類作成料）", docc, "1 B/L"],
+    ]]];
+    units=Math.max(0,Math.round(num("cunits")))*cn;
+    totalLabel="海上費用 概算合計"; perLabel="海上費用";
+    routeRight=REGION[region].label+" 港"; routeTag="コンテナ / 海上費用のみ"; qtyText=`${CT_LABEL[ct]} × ${cn}本`;
+  } else {
+    /* ===== LCL/パレット（DDP フル） ===== */
+    const {wm,boxes}=calcWM();
+    if(wm<=0||!num("L")||!num("W")||!num("H")){err.textContent="寸法（縦・横・高さ）を入力してください。";err.style.display="block";return;}
+    const expcust=R.EXPCUST+(hs>3?Math.ceil((hs-3)/5)*R.EXPCUST_ADD:0);
+    const ddp=R.DDP_BASE+R.DDP_BOX*boxes, bl=R.BL;
+    const of=(num("of")/0.9)*wm*fx, eps=num("eps")*wm*fx, ams=$u(R.AMS);
+    const cfs=R.CFS*wm, dray=R.DRAY*wm, thc=R.THC*wm;
+    const customs=$u(R.CUSTOMS+(hs>3?(hs-3)*R.CUSTOMS_HS:0));
+    const fda=cat.fda?$u(R.FDA+Math.max(0,Math.round(num("fdaln"))-1)*R.FDA_LINE):0;
+    const ush=$u(R.USHANDLE), isf=$u(R.ISF), psec=$u(R.PORTSEC);
+    const csplit=$u(R.CSPLIT*wm),ctruck=$u(R.CTRUCK*wm),chassis=$u(R.CHASSIS*wm),pier=$u(R.PIER*wm);
+    const transfer=$u(num("transfer")), warehouse=$u(num("warehouse"));
+    const delivUSD=num("deliv")*wm+R.APPT+R.PALLET*Math.max(0,Math.round(num("pallets")));
+    const deliv=$u(delivUSD), fuel=$u(num("deliv")*wm*(num("fuel")/100));
+    groups=[
+      ["日本輸出費用",[
+        ["輸出通関料", expcust, `${hs}HS（3HSまで¥7,500）`],
+        ["DDP出荷取扱い料", ddp, `¥20,000＋¥500×${boxes}箱`],
+        ["B/L発行料", bl, "船荷証券の発行"],
+      ]],
+      ["海上費用",[
+        ["海上運賃（O/F）", of, `${wm.toFixed(3)}WM（利益10%込）`],
+        ["緊急ピークシーズン料（EPS）", eps, `$${num("eps")}/WM`],
+        ["AMS（米国向け事前送信料）", ams, ""],
+        ["CFS（混載倉庫作業料）", cfs, `¥5,000×${wm.toFixed(3)}WM`],
+        ["ドレージ（港湾横持ち）", dray, `¥800×${wm.toFixed(3)}WM`],
+        ["ターミナル取扱料（THC）", thc, `¥1,500×${wm.toFixed(3)}WM`],
+      ]],
+      ["米国輸入手続",[
+        ["米国通関料（エントリー）", customs, hs>3?`基本＋$15×${hs-3}HS`:""],
+        ...(cat.fda?[["FDA申告料", fda, "食品/化粧品等"]]:[]),
+        ["ISF（10+2 事前申告料）", isf, ""],
+        ["米国側ハンドリング料", ush, ""],
+        ["港湾セキュリティ料", psec, ""],
+      ]],
+      ["米国ドレー・配送",[
+        ["シャーシ・環境付帯料 一式", csplit+ctruck+chassis+pier, `$15/WM×${wm.toFixed(3)}`],
+        ["転送料（コンテナ→倉庫）", transfer, ""],
+        ["米国倉庫作業料", warehouse, ""],
+        ["米国内配送料（グランド）", deliv, `$${num("deliv")}/WM＋LTL付帯`],
+        ["燃油サーチャージ", fuel, `配送×${num("fuel")}%`],
+      ]],
+    ];
+    units=Math.round(num("units"));
+    totalLabel="DDP概算合計"; perLabel="DDP輸送費";
+    routeRight=REGION[region].label+" FBA"; routeTag="DDP / LTL・パレット"; qtyText=`${wm.toFixed(3)} WM ・ ${boxes}箱`;
+  }
+
+  let total=0;
+  for(const [,rows] of groups) for(const r of rows) total+=r[1];
+  let html="";
+  if(vmode==="simple"){
+    for(const [gname,rows] of groups){
+      const gt=rows.reduce((s,r)=>s+r[1],0);
+      html+=`<tr><td>${gname}</td><td class="amt">${yen(gt)}</td></tr>`;
+    }
+  } else {
+    for(const [gname,rows] of groups){
+      html+=`<tr class="grp"><td colspan="2">${gname}</td></tr>`;
+      let gt=0;
+      for(const [label,val,sub] of rows){ gt+=val;
+        html+=`<tr><td>${label}</td><td class="amt">${yen(val)}${sub?`<span class="sub">${sub}</span>`:""}</td></tr>`; }
+      html+=`<tr class="sub-t"><td>小計</td><td class="amt">${yen(gt)}</td></tr>`;
+    }
+  }
+  html+=`<tr class="total"><td>${totalLabel}</td><td class="amt">${yen(total)}</td></tr>`;
+  if(units>0) html+=`<tr class="perunit"><td>商品1個あたり（${perLabel}）</td><td class="amt">${yen(total/units)} / 個</td></tr>`;
+  $("lines").innerHTML=html;
+
+  /* 関税・税は実費(at cost)。合計外で備考表示 */
+  const dref=$("dutyRef");
+  if(vmode==="simple"){
+    dref.innerHTML = `<div style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)">`+
+      `関税・税・その他の実費（at cost）は本概算に含みません（別途）。費目内訳や関税の参考額は「詳細概算見積り」でご確認ください。</div>`;
+  } else if(dmode==="container"){
+    dref.innerHTML = `<div style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)">`+
+      `<b>コンテナ（海上費用のみ・FCL）</b>：日本国内費用・米国輸入手続・米国内配送・関税等は含みません（別途）。`+
+      `<span style="color:var(--slate)"><br>※ コンテナ運賃は北米運賃表ベース（地域×タイプ）。テキサス/南部は表に無いため東岸レートを仮置きしています。</span></div>`;
+  } else if(goods>0){
+    dref.innerHTML = `<div style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)">`+
+      `<b>関税・税（実費・at cost／上記合計には含みません）</b><br>`+
+      `関税（Duty）：約 ${yen(duty)}（課税価格×${(dutyRate*100).toFixed(1)}%）／ 関税立替手数料：約 ${yen(adv)}（立替額×2%）<br>`+
+      `MPF：約 ${yen(mpf)}（0.3464%・$33.58〜$651.50）／ HMF：約 ${yen(hmf)}（0.125%）／ Bond：実費<br>`+
+      `<span style="color:var(--slate)">※ HTSコード・原産地・申告価格で変動。不安定要素のため実費（at cost）で別途精算となります。</span></div>`;
+  } else {
+    dref.innerHTML = `<div style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)">`+
+      `関税・MPF・HMF・Bond は <b>実費（at cost）</b> で、本概算合計には含みません（商品価値を入力すると参考額を表示）。</div>`;
+  }
+
+  $("route").innerHTML=`<span class="leg">JAPAN 船積み</span><span class="arrow">→</span><span class="leg">${routeRight}</span>`+
+    `<span class="tag">${routeTag}</span><span class="qty">${qtyText}</span>`;
+  $("result").classList.add("show");
+
+  /* --- FBA 販売費用（任意） --- */
+  const price=num("fba_price"), ff=num("fba_fulfil"), st=num("fba_store"), mo=Math.max(0,num("fba_months")), ot=num("fba_other"), refp=num("fba_ref")/100;
+  if(price>0||ff>0||st>0){
+    const ref=price*refp, storeTot=st*mo, perU=ref+ff+storeTot+ot;
+    let h=`<tr><td>販売手数料（${(refp*100).toFixed(1)}%）</td><td class="amt">${usd(ref)}</td></tr>`+
+      `<tr><td>FBA配送代行手数料</td><td class="amt">${usd(ff)}</td></tr>`+
+      `<tr><td>保管料（${mo}ヶ月）</td><td class="amt">${usd(storeTot)}</td></tr>`+
+      (ot>0?`<tr><td>その他</td><td class="amt">${usd(ot)}</td></tr>`:"")+
+      `<tr class="total"><td>FBA費用 / 個</td><td class="amt">${usd(perU)}</td></tr>`+
+      `<tr class="perunit"><td>円換算 / 個（為替¥${fx}）</td><td class="amt">${yen(perU*fx)}</td></tr>`;
+    if(units>0) h+=`<tr class="perunit"><td>${units.toLocaleString()}個 合計</td><td class="amt">${usd(perU*units)} ・ ${yen(perU*units*fx)}</td></tr>`;
+    $("fbaLines").innerHTML=h; $("fbaResult").style.display="block";
+  } else $("fbaResult").style.display="none";
+
+  /* --- AWD（任意） --- */
+  const as=num("awd_store"), am=Math.max(0,num("awd_months")), ap=num("awd_proc"), ash=num("awd_ship"), ao=num("awd_other");
+  if(as>0||ap>0||ash>0){
+    const storeT=as*am, perU=storeT+ap+ash+ao;
+    let h=`<tr><td>AWD保管料（${am}ヶ月）</td><td class="amt">${usd(storeT)}</td></tr>`+
+      `<tr><td>AWD処理料</td><td class="amt">${usd(ap)}</td></tr>`+
+      `<tr><td>AWD→FBA 輸送料</td><td class="amt">${usd(ash)}</td></tr>`+
+      (ao>0?`<tr><td>その他</td><td class="amt">${usd(ao)}</td></tr>`:"")+
+      `<tr class="total"><td>AWD費用 / 個</td><td class="amt">${usd(perU)}</td></tr>`+
+      `<tr class="perunit"><td>円換算 / 個（為替¥${fx}）</td><td class="amt">${yen(perU*fx)}</td></tr>`;
+    if(units>0) h+=`<tr class="perunit"><td>${units.toLocaleString()}個 合計</td><td class="amt">${usd(perU*units)} ・ ${yen(perU*units*fx)}</td></tr>`;
+    $("awdLines").innerHTML=h; $("awdResult").style.display="block";
+  } else $("awdResult").style.display="none";
+
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+});
+</script>
+</body>
+</html>
